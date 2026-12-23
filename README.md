@@ -29,3 +29,18 @@ The `Jenkinsfile` implements:
 3. Containerized Deployment of the Flask app and PostgreSQL database
 4. Containerized Selenium Testing with a JUnit `report.xml`
 5. Email Notification with the Selenium report attached
+
+## Kubernetes deployment (Assignment 4)
+
+Minikube manifests are in the `k8s/` directory: PostgreSQL PersistentVolume and
+PersistentVolumeClaim, PostgreSQL Deployment and Service, web Deployment and
+NodePort Service, and a memory-based HorizontalPodAutoscaler scaling the web
+Deployment from 1 to 7 replicas.
+
+```bash
+minikube start --driver=docker
+minikube addons enable metrics-server
+minikube image load devops-notes-app:latest
+kubectl apply -f k8s/
+kubectl get deployments,services,pods,pv,pvc,hpa
+```

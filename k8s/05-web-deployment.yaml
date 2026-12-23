@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: devops-notes-web
+  labels:
+    app: devops-notes-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: devops-notes-web
+  template:
+    metadata:
+      labels:
+        app: devops-notes-web
+    spec:
+      containers:
+        - name: web
+          image: devops-notes-app:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          env:
+            - name: DATABASE_URL
+              value: postgresql://appuser:apppass@postgres:5432/appdb
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 15
+            periodSeconds: 10
