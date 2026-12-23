@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     parameters {
-        string(name: 'NOTIFICATION_EMAIL', defaultValue: '',
+        string(name: 'NOTIFICATION_EMAIL', defaultValue: 'hamzafarooq109@gmail.com',
                description: 'Email address for pipeline notifications')
     }
 
@@ -110,6 +110,7 @@ pipeline {
                 def status = currentBuild.currentResult
                 if (params.NOTIFICATION_EMAIL?.trim()) {
                     emailext(
+                        from: 'hamzafarooq109@gmail.com',
                         to: params.NOTIFICATION_EMAIL,
                         subject: "Jenkins Build #${env.BUILD_NUMBER}: ${status}",
                         body: """Pipeline execution completed.
