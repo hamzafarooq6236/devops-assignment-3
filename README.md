@@ -21,3 +21,11 @@ The `Jenkinsfile` implements:
 3. Docker deployment of the app and PostgreSQL in separate containers
 4. Containerized Selenium tests producing `test-reports/report.xml`
 5. Email notification with the JUnit report attached
+
+## Pipeline stages
+
+1. Code Linting with Flake8
+2. Code Build with Python dependency installation and compilation
+3. Containerized Deployment of the Flask app and PostgreSQL database
+4. Containerized Selenium Testing with a JUnit `report.xml`
+5. Email Notification with the Selenium report attached
