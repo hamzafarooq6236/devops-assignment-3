@@ -121,6 +121,9 @@ pipeline {
                         echo '$ extract Minikube admin kubeconfig from node container'
                         docker exec minikube cat /etc/kubernetes/admin.conf > lab4-kubeconfig || true
                         chmod 600 lab4-kubeconfig || true
+                        MINIKUBE_IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' minikube)
+                        echo "Minikube node IP: $MINIKUBE_IP"
+                        sed -i "s/control-plane.minikube.internal/$MINIKUBE_IP/" lab4-kubeconfig || true
                         export KUBECONFIG="$WORKSPACE/lab4-kubeconfig"
                         echo '$ kubectl get nodes'
                         kubectl get nodes -o wide || true
