@@ -50,7 +50,7 @@ pipeline {
                 sh '''
                     docker network inspect "$NETWORK" >/dev/null 2>&1 || \
                         docker network create "$NETWORK"
-                    docker rm -f "$APP_CONTAINER" "$DB_CONTAINER" || true
+                    docker rm -f "$APP_CONTAINER" "$DB_CONTAINER" cicd-prediction-server || true
                     docker build -t "$APP_IMAGE" .
                     docker run -d --name "$DB_CONTAINER" --network "$NETWORK" \
                         -e POSTGRES_DB=appdb \
