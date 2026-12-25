@@ -118,21 +118,25 @@ pipeline {
                     head lab4-output/predictions.csv
 
                     {
-                        echo '$ docker exec minikube kubectl get nodes'
-                        docker exec minikube kubectl --kubeconfig=/etc/kubernetes/admin.conf get nodes || true
+                        echo '$ extract Minikube admin kubeconfig from node container'
+                        docker exec minikube cat /etc/kubernetes/admin.conf > lab4-kubeconfig || true
+                        chmod 600 lab4-kubeconfig || true
+                        export KUBECONFIG="$WORKSPACE/lab4-kubeconfig"
+                        echo '$ kubectl get nodes'
+                        kubectl get nodes -o wide || true
                         echo '$ load image into Minikube containerd'
                         docker save cicd-build-prediction:latest | \
                             docker exec -i minikube ctr -n k8s.io images import - || true
                         for f in lab-assignment-4/k8s/*.yaml; do
                             echo "$ kubectl apply -f $f"
-                            docker exec -i minikube kubectl --kubeconfig=/etc/kubernetes/admin.conf apply -f - < "$f" || true
+                            kubectl apply -f "$f" || true
                         done
-                        docker exec minikube kubectl --kubeconfig=/etc/kubernetes/admin.conf \
-                            rollout status deployment/cicd-build-prediction --timeout=180s || true
+                        kubectl rollout status deployment/cicd-build-prediction --timeout=180s || true
                         echo '$ kubectl get deployment,service,pods,pv,pvc -o wide'
-                        docker exec minikube kubectl --kubeconfig=/etc/kubernetes/admin.conf \
-                            get deployment,service,pods,pv,pvc -o wide || true
-                        echo '$ curl http://localhost:30800/predictions.csv (inside Minikube node)'
+                        kubectl get deployment,service,pods,pv,pvc -o wide || true
+                        echo '$ kubectl logs deployment/cicd-build-prediction'
+                        kubectl logs deployment/cicd-build-prediction || true
+                        echo '$ curl NodePort predictions inside Minikube node'
                         docker exec minikube sh -c 'curl -fsS http://localhost:30800/predictions.csv | head -15; curl -fsS http://localhost:30800/predictions.csv | wc -l' || true
                     } 2>&1 | tee lab4-output/kubectl-evidence.txt
 
