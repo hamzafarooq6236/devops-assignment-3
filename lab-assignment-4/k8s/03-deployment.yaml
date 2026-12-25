@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cicd-build-prediction
+  labels:
+    app: cicd-build-prediction
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cicd-build-prediction
+  template:
+    metadata:
+      labels:
+        app: cicd-build-prediction
+    spec:
+      initContainers:
+        - name: seed-input-data
+          image: cicd-build-prediction:latest
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - |
+              mkdir -p /input/data /output
+              if [ ! -f /input/data/cicd_build_test_data.csv ]; then
+                cp /app/cicd_build_test_data.csv /input/data/cicd_build_test_data.csv
+              fi
+          volumeMounts:
+            - name: prediction-storage
+              mountPath: /input
+              subPath: input
+            - name: prediction-storage
+              mountPath: /output
+              subPath: output
+      containers:
+        - name: inference
+          image: cicd-build-prediction:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: SERVE_AFTER_INFERENCE
+              value: "true"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          readinessProbe:
+            httpGet:
+              path: /predictions.csv
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          volumeMounts:
+            - name: prediction-storage
+              mountPath: /input
+              subPath: input
+            - name: prediction-storage
+              mountPath: /output
+              subPath: output
+      volumes:
+        - name: prediction-storage
+          persistentVolumeClaim:
+            claimName: cicd-prediction-pvc

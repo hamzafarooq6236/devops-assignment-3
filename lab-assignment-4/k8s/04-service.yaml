@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: cicd-build-prediction
+  labels:
+    app: cicd-build-prediction
+spec:
+  type: NodePort
+  selector:
+    app: cicd-build-prediction
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+      nodePort: 30800

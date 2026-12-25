@@ -1,0 +1,77 @@
+{
+  "dataset_rows": 1000,
+  "features": [
+    "changed_files",
+    "build_duration",
+    "previous_test_failures",
+    "dependency_changes",
+    "previous_build_errors"
+  ],
+  "target": "build_status",
+  "target_mapping": {
+    "0": "success",
+    "1": "failure"
+  },
+  "class_counts": {
+    "0": 428,
+    "1": 572
+  },
+  "holdout_test_size": 200,
+  "holdout_accuracy": 1.0,
+  "holdout_precision_failure": 1.0,
+  "holdout_recall_failure": 1.0,
+  "holdout_f1_failure": 1.0,
+  "confusion_matrix_labels_0_success_1_failure": [
+    [
+      86,
+      0
+    ],
+    [
+      0,
+      114
+    ]
+  ],
+  "classification_report": {
+    "success": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 86.0
+    },
+    "failure": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 114.0
+    },
+    "accuracy": 1.0,
+    "macro avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 200.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 200.0
+    }
+  },
+  "cross_validation_accuracy_mean": 0.996,
+  "cross_validation_accuracy_std": 0.0049,
+  "cross_validation_scores": [
+    0.99,
+    1.0,
+    0.99,
+    1.0,
+    1.0
+  ],
+  "feature_importances": {
+    "changed_files": 0.219,
+    "build_duration": 0.2282,
+    "previous_test_failures": 0.1924,
+    "dependency_changes": 0.1883,
+    "previous_build_errors": 0.1721
+  }
+}

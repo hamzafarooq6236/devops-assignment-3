@@ -102,6 +102,52 @@ pipeline {
                 }
             }
         }
+
+        stage('Stage 5: Lab Assignment 4 Inference Container') {
+            steps {
+                sh '''
+                    docker build -t cicd-build-prediction:latest lab-assignment-4
+                    rm -rf lab4-input lab4-output
+                    mkdir -p lab4-input/data lab4-output
+                    cp lab-assignment-4/cicd_build_test_data.csv lab4-input/data/
+                    docker run --rm \
+                        -v "$WORKSPACE/lab4-input:/input" \
+                        -v "$WORKSPACE/lab4-output:/output" \
+                        cicd-build-prediction:latest
+                    wc -l lab4-output/predictions.csv
+                    head lab4-output/predictions.csv
+
+                    {
+                        echo '$ docker exec minikube kubectl get nodes'
+                        docker exec minikube kubectl --kubeconfig=/etc/kubernetes/admin.conf get nodes || true
+                        echo '$ load image into Minikube containerd'
+                        docker save cicd-build-prediction:latest | \
+                            docker exec -i minikube ctr -n k8s.io images import - || true
+                        for f in lab-assignment-4/k8s/*.yaml; do
+                            echo "$ kubectl apply -f $f"
+                            docker exec -i minikube kubectl --kubeconfig=/etc/kubernetes/admin.conf apply -f - < "$f" || true
+                        done
+                        docker exec minikube kubectl --kubeconfig=/etc/kubernetes/admin.conf \
+                            rollout status deployment/cicd-build-prediction --timeout=180s || true
+                        echo '$ kubectl get deployment,service,pods,pv,pvc -o wide'
+                        docker exec minikube kubectl --kubeconfig=/etc/kubernetes/admin.conf \
+                            get deployment,service,pods,pv,pvc -o wide || true
+                        echo '$ curl http://localhost:30800/predictions.csv (inside Minikube node)'
+                        docker exec minikube sh -c 'curl -fsS http://localhost:30800/predictions.csv | head -15; curl -fsS http://localhost:30800/predictions.csv | wc -l' || true
+                    } 2>&1 | tee lab4-output/kubectl-evidence.txt
+
+                    docker rm -f cicd-prediction-server "$APP_CONTAINER" || true
+                    docker run -d --name cicd-prediction-server \
+                        -e SERVE_AFTER_INFERENCE=true \
+                        -v "$WORKSPACE/lab4-input:/input" \
+                        -v "$WORKSPACE/lab4-output:/output" \
+                        -p 5000:8000 cicd-build-prediction:latest
+                    sleep 5
+                    curl -fsS http://localhost:5000/predictions.csv | head
+                '''
+                archiveArtifacts artifacts: 'lab4-output/*', allowEmptyArchive: true
+            }
+        }
     }
 
     post {
